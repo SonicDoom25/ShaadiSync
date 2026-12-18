@@ -1,0 +1,282 @@
+[
+  {
+    "rule_id": "R001",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G002",
+      "G003"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Rajesh Malhotra and Suresh Kapoor at separate tables"
+  },
+  {
+    "rule_id": "R002",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G011",
+      "G023"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Varun Verma (Mama) and Rekha Kapoor at separate tables"
+  },
+  {
+    "rule_id": "R003",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G024",
+      "G036"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Amit Kapoor and Ashok Malhotra at separate tables"
+  },
+  {
+    "rule_id": "R004",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G037",
+      "G049"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Kriti Malhotra and Tarun Mehta at separate tables"
+  },
+  {
+    "rule_id": "R005",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G050",
+      "G063"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Asha Mehta and Deepak Agarwal at separate tables"
+  },
+  {
+    "rule_id": "R006",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G064",
+      "G077"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Pooja Agarwal and Roshni Patel at separate tables"
+  },
+  {
+    "rule_id": "R007",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G078",
+      "G091"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Amit Patel and Anil Kulkarni (Mausa) at separate tables"
+  },
+  {
+    "rule_id": "R008",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G092",
+      "G105"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Simran Kulkarni (Bua) and Dev Iyer at separate tables"
+  },
+  {
+    "rule_id": "R009",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G106",
+      "G120"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Roshni Iyer and Krishna Reddy at separate tables"
+  },
+  {
+    "rule_id": "R010",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G121",
+      "G134"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Seema Reddy and Sanjay Rao at separate tables"
+  },
+  {
+    "rule_id": "R011",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G135",
+      "G149"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Shobha Rao and Deepak Mukherjee at separate tables"
+  },
+  {
+    "rule_id": "R012",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G150",
+      "G164"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Seema Mukherjee and Nikhil Sinha (Dada) at separate tables"
+  },
+  {
+    "rule_id": "R013",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G165",
+      "G178"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Simran Sinha (Bua) and Tanya Mishra at separate tables"
+  },
+  {
+    "rule_id": "R014",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G179",
+      "G193"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Amit Mishra and Ramesh Pandey at separate tables"
+  },
+  {
+    "rule_id": "R015",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G194",
+      "G206"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Meera Pandey and Sita Khanna at separate tables"
+  },
+  {
+    "rule_id": "R016",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G207",
+      "G220"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Ashok Khanna and Neha Bhatia at separate tables"
+  },
+  {
+    "rule_id": "R017",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G221",
+      "G234"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Ishaan Sethi (Mausa) and Kamla Chopra at separate tables"
+  },
+  {
+    "rule_id": "R018",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G235",
+      "G248"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Ajay Chopra and Vihaan Goel (Tauji) at separate tables"
+  },
+  {
+    "rule_id": "R019",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G249",
+      "G261"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Geeta Goel (Mausi) and Sita Singhal at separate tables"
+  },
+  {
+    "rule_id": "R020",
+    "rule_type": "keep_apart",
+    "guest_ids": [
+      "G262",
+      "G275"
+    ],
+    "family_id": null,
+    "target_zone": null,
+    "priority": 100,
+    "is_mandatory": true,
+    "description": "Keep Anil Singhal and Asha Saxena at separate tables"
+  },
+  {
+    "rule_id": "R021",
+    "rule_type": "prefer_near_stage",
+    "guest_ids": [],
+    "family_id": "F01",
+    "target_zone": "near_stage",
+    "priority": 90,
+    "is_mandatory": false,
+    "description": "Prefer tables near the stage for Sharma Family (Immediate Bride Family)"
+  },
+  {
+    "rule_id": "R022",
+    "rule_type": "prefer_near_stage",
+    "guest_ids": [],
+    "family_id": "F24",
+    "target_zone": "near_stage",
+    "priority": 90,
+    "is_mandatory": false,
+    "description": "Prefer tables near the stage for Bhatia Family (Immediate Groom Family)"
+  }
+]

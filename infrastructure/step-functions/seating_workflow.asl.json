@@ -1,0 +1,95 @@
+{
+  "Comment": "ShaadiSync OR-Tools CP-SAT Optimization Workflow",
+  "StartAt": "ValidateAndPreflight",
+  "States": {
+    "ValidateAndPreflight": {
+      "Type": "Task",
+      "Resource": "${ValidatePreflightFunctionArn}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.errorInfo",
+          "Next": "MarkJobFailed"
+        }
+      ],
+      "Next": "CheckPreflightResult"
+    },
+    "CheckPreflightResult": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.preflight_ok",
+          "BooleanEquals": true,
+          "Next": "RunCPSATSolver"
+        }
+      ],
+      "Default": "FinalizeJob"
+    },
+    "RunCPSATSolver": {
+      "Type": "Task",
+      "Resource": "${SolverFunctionArn}",
+      "TimeoutSeconds": 120,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 3,
+          "MaxAttempts": 1,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.errorInfo",
+          "Next": "MarkJobFailed"
+        }
+      ],
+      "Next": "FinalizeJob"
+    },
+    "MarkJobFailed": {
+      "Type": "Pass",
+      "Parameters": {
+        "wedding_id.$": "$.wedding_id",
+        "job_id.$": "$.job_id",
+        "solve_ok": false,
+        "solver_status": "FAILED",
+        "error_message.$": "$.errorInfo.Cause"
+      },
+      "Next": "FinalizeJob"
+    },
+    "FinalizeJob": {
+      "Type": "Task",
+      "Resource": "${FinalizeJobFunctionArn}",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "End": true
+    }
+  }
+}

@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+    background-color: #FBF8F1;
+    color: #51474A;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+.pastel-card {
+  @apply bg-white rounded-3xl border border-[#C7AE7B]/30 shadow-soft;
+}
+
+.btn-blush {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#EBC5CC] px-5 py-3 text-sm font-semibold text-[#51474A] transition hover:bg-[#E1B2BB] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-sage {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-[#B8CBB7] px-5 py-3 text-sm font-semibold text-[#51474A] transition hover:bg-[#A5BDA4] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-ivory {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-[#C7AE7B]/50 bg-white px-4 py-2.5 text-sm font-medium text-[#51474A] transition hover:bg-[#F7E5E8]/45 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+/* Hide scrollbars cleanly on horizontal icon strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

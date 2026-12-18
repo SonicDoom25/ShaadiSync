@@ -1,0 +1,247 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ShaadiSync — Smart Wedding Seating Solver (Serverless AWS Architecture)
+
+Parameters:
+  FrontendOrigin:
+    Type: String
+    Default: https://main.example.amplifyapp.com
+    Description: Exact Amplify/custom frontend origin allowed by CORS
+  BedrockEnabled:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 1024
+    Tracing: Active
+    Environment:
+      Variables:
+        APP_ENV: production
+        DATABASE_BACKEND: dynamodb
+        DYNAMODB_TABLE_NAME: !Ref ShaadiSyncTable
+        AUTH_MODE: cognito
+        COGNITO_USER_POOL_ID: !Ref PlannerUserPool
+        COGNITO_APP_CLIENT_ID: !Ref PlannerUserPoolClient
+        CORS_ORIGINS: !Ref FrontendOrigin
+        BEDROCK_ENABLED: !Ref BedrockEnabled
+        SOLVER_TIME_LIMIT_SECONDS: '30.0'
+        SOLVER_NUM_WORKERS: '2'
+
+Resources:
+  # 1. DynamoDB Single-Table Persistence
+  ShaadiSyncTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${AWS::StackName}-ShaadiSyncTable'
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # 2. Amazon Cognito Authentication
+  PlannerUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub '${AWS::StackName}-Planners'
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireUppercase: false
+          RequireSymbols: false
+
+  PlannerUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub '${AWS::StackName}-WebClient'
+      UserPoolId: !Ref PlannerUserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  # 3. HTTP API Gateway with Cognito JWT Authorizer
+  ShaadiSyncHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref FrontendOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - PUT
+          - DELETE
+          - OPTIONS
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+      Auth:
+        DefaultAuthorizer: CognitoJwtAuthorizer
+        Authorizers:
+          CognitoJwtAuthorizer:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${PlannerUserPool}'
+              audience:
+                - !Ref PlannerUserPoolClient
+
+  # 4. Step Functions Workflow Lambdas (Container Image with OR-Tools)
+  ValidatePreflightFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: ../backend
+      Dockerfile: Dockerfile
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: ['app.lambdas.workflow_handlers.validate_and_preflight_handler']
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ShaadiSyncTable
+
+  SolverFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: ../backend
+      Dockerfile: Dockerfile
+    Properties:
+      PackageType: Image
+      MemorySize: 2048
+      Timeout: 120
+      ImageConfig:
+        Command: ['app.lambdas.workflow_handlers.solver_handler']
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ShaadiSyncTable
+
+  FinalizeJobFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: ../backend
+      Dockerfile: Dockerfile
+    Properties:
+      PackageType: Image
+      ImageConfig:
+        Command: ['app.lambdas.workflow_handlers.finalize_job_handler']
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ShaadiSyncTable
+
+  # 5. Step Functions Standard State Machine
+  OptimizationLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/vendedlogs/states/${AWS::StackName}-Optimization'
+      RetentionInDays: 14
+
+  ShaadiSyncOptimizationStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: STANDARD
+      DefinitionUri: step-functions/seating_workflow.asl.json
+      DefinitionSubstitutions:
+        ValidatePreflightFunctionArn: !GetAtt ValidatePreflightFunction.Arn
+        SolverFunctionArn: !GetAtt SolverFunction.Arn
+        FinalizeJobFunctionArn: !GetAtt FinalizeJobFunction.Arn
+      Logging:
+        Level: ERROR
+        IncludeExecutionData: false
+        Destinations:
+          - CloudWatchLogsLogGroup:
+              LogGroupArn: !GetAtt OptimizationLogGroup.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ValidatePreflightFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref SolverFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref FinalizeJobFunction
+
+  # 6. Main FastAPI API Lambda (Container Image)
+  ShaadiSyncApiFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: ../backend
+      Dockerfile: Dockerfile
+    Properties:
+      PackageType: Image
+      MemorySize: 1024
+      Timeout: 30
+      ImageConfig:
+        Command: ['app.main.handler']
+      Environment:
+        Variables:
+          STEP_FUNCTION_ARN: !Ref ShaadiSyncOptimizationStateMachine
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ShaadiSyncTable
+        - StepFunctionsExecutionPolicy:
+            StateMachineName: !GetAtt ShaadiSyncOptimizationStateMachine.Name
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: '*'
+      Events:
+        ApiProxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ShaadiSyncHttpApi
+            Path: /api/v1/{proxy+}
+            Method: ANY
+        HealthEndpoint:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ShaadiSyncHttpApi
+            Path: /health
+            Method: GET
+            Auth:
+              Authorizer: NONE
+
+Outputs:
+  ApiEndpoint:
+    Description: HTTPS API Gateway endpoint URL
+    Value: !Sub 'https://${ShaadiSyncHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod'
+  CognitoUserPoolId:
+    Value: !Ref PlannerUserPool
+  CognitoClientId:
+    Value: !Ref PlannerUserPoolClient
+  DynamoDBTableName:
+    Value: !Ref ShaadiSyncTable
+  StateMachineArn:
+    Value: !Ref ShaadiSyncOptimizationStateMachine
