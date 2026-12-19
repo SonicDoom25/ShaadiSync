@@ -64,5 +64,9 @@ def handler(event: dict, context: object) -> dict:
     if _mangum_adapter is None:
         from mangum import Mangum
 
-        _mangum_adapter = Mangum(app, lifespan="off")
+        _mangum_adapter = Mangum(
+            app,
+            lifespan="off",
+            api_gateway_base_path=settings.api_gateway_base_path or "/",
+        )
     return _mangum_adapter(event, context)

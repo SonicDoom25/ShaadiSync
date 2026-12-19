@@ -160,6 +160,26 @@ Resources:
             FunctionName: !Ref SolverFunction
         - LambdaInvokePolicy:
             FunctionName: !Ref FinalizeJobFunction
+        - Statement:
+            - Sid: StepFunctionsLogDelivery
+              Effect: Allow
+              Action:
+                - logs:CreateLogDelivery
+                - logs:GetLogDelivery
+                - logs:UpdateLogDelivery
+                - logs:DeleteLogDelivery
+                - logs:ListLogDeliveries
+                - logs:PutResourcePolicy
+                - logs:DescribeResourcePolicies
+                - logs:DescribeLogGroups
+              Resource: '*'
+            - Sid: StepFunctionsLogWrite
+              Effect: Allow
+              Action:
+                - logs:CreateLogStream
+                - logs:DescribeLogStreams
+                - logs:PutLogEvents
+              Resource: !GetAtt OptimizationLogGroup.Arn
 
   # 5. Main FastAPI API Lambda (Container Image)
   ShaadiSyncApiFunction:
@@ -170,13 +190,14 @@ Resources:
       Dockerfile: Dockerfile
     Properties:
       PackageType: Image
-      MemorySize: 1536
+      MemorySize: 2048
       Timeout: 60
       ImageConfig:
         Command: ['app.main.handler']
       Environment:
         Variables:
           STEP_FUNCTION_ARN: !Ref ShaadiSyncOptimizationStateMachine
+          API_GATEWAY_BASE_PATH: /prod
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref ShaadiSyncTable

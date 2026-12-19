@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     bedrock_model_id: str = "anthropic.claude-3-5-haiku-20241022-v1:0"
 
     step_function_arn: str = ""
+    api_gateway_base_path: str = ""
 
     @property
     def cors_origin_list(self) -> List[str]:
