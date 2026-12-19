@@ -8,9 +8,10 @@ browse a sanitized public venue floor plan.
 
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import date
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -30,11 +31,28 @@ from ..services.auth_service import get_current_guest, issue_guest_token
 router = APIRouter(prefix="/api/v1/guest", tags=["Guest Portal"])
 
 
+def _normalize_phone(phone: str) -> str:
+    return re.sub(r"\D", "", phone or "")
+
+
+def _phones_match(stored: str | None, provided: str) -> bool:
+    s = _normalize_phone(stored or "")
+    p = _normalize_phone(provided)
+    if not s or len(p) < 6:
+        return False
+    if s == p:
+        return True
+    if len(s) >= 10 and len(p) >= 10:
+        return s[-10:] == p[-10:]
+    return False
+
+
 def _find_guest_and_wedding(
     repo: BaseRepository,
     wedding_id: str,
-    guest_name: str,
-    invitation_code: str,
+    guest_name: Optional[str] = None,
+    phone_number: Optional[str] = None,
+    invitation_code: Optional[str] = None,
 ) -> tuple[dict, dict]:
     wedding = repo.get_wedding(wedding_id)
     if not wedding:
@@ -49,23 +67,47 @@ def _find_guest_and_wedding(
             detail="The guest portal is currently disabled by the wedding planner.",
         )
 
-    code_norm = invitation_code.strip().upper()
-    name_norm = guest_name.strip().lower()
     guests = repo.list_guests(wedding_id)
-    for g in guests:
-        g_code = (g.get("invitation_code") or f"SH-{g['guest_id']}").strip().upper()
-        if g_code == code_norm:
-            g_name = g["full_name"].strip().lower()
-            if name_norm in g_name or g_name in name_norm:
-                return wedding, g
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Guest name does not match this invitation code.",
-            )
+    name_norm = (guest_name or "").strip().lower()
+
+    if phone_number and phone_number.strip():
+        phone_matches = [g for g in guests if _phones_match(g.get("phone_number"), phone_number)]
+        if phone_matches:
+            if name_norm:
+                for g in phone_matches:
+                    g_name = g["full_name"].strip().lower()
+                    if name_norm in g_name or g_name in name_norm:
+                        return wedding, g
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Guest name does not match this phone number.",
+                )
+            return wedding, phone_matches[0]
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No guest found with this phone number.",
+        )
+
+    if invitation_code and invitation_code.strip():
+        code_norm = invitation_code.strip().upper()
+        for g in guests:
+            g_code = (g.get("invitation_code") or f"SH-{g['guest_id']}").strip().upper()
+            if g_code == code_norm:
+                g_name = g["full_name"].strip().lower()
+                if not name_norm or name_norm in g_name or g_name in name_norm:
+                    return wedding, g
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Guest name does not match this invitation code.",
+                )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid invitation code or guest name.",
+        )
 
     raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid invitation code or guest name.",
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="Please enter your phone number.",
     )
 
 
@@ -145,7 +187,7 @@ def get_invitation_preview(
             "groom_name": "Aarav",
             "event_date": "2026-12-20",
             "venue_name": "The Imperial Durbar Hall",
-            "welcome_message": "Enter your wedding ID, name, and invitation code to RSVP or find your seat.",
+            "welcome_message": "Enter your wedding ID, name, and phone number to RSVP or find your seat.",
         }
     portal_cfg = wedding.get("guest_portal_settings") or {}
     return {
@@ -163,7 +205,11 @@ def get_invitation_preview(
         "is_demo": bool(wedding.get("is_demo", False)),
         # In demo mode only, provide one sample hint for easy hackathon testing
         "demo_sample_hint": (
-            {"guest_name": "Kamla Sharma (Dadi)", "invitation_code": "SH-G001"}
+            {
+                "guest_name": "Kamla Sharma (Dadi)",
+                "phone_number": "9800000001",
+                "invitation_code": "SH-G001",
+            }
             if wedding.get("is_demo")
             else None
         ),
@@ -180,6 +226,7 @@ def verify_guest_invitation(
         repo,
         wedding_id=payload.wedding_id,
         guest_name=payload.guest_name,
+        phone_number=payload.phone_number,
         invitation_code=payload.invitation_code,
     )
     token = issue_guest_token(wedding["wedding_id"], guest, settings)

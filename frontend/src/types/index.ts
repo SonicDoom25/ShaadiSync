@@ -72,6 +72,7 @@ export interface Guest {
   assigned_table_id: string | null;
   assigned_table_name: string | null;
   is_locked: boolean;
+  phone_number?: string | null;
   invitation_code?: string;
   party_limit?: number;
   companion_of_guest_id?: string | null;

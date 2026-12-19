@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   List,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
   Upload,
@@ -25,12 +26,13 @@ interface GuestCardsSectionProps {
   weddingId: string;
   guests: Guest[];
   onRefresh: () => Promise<void>;
+  onRunReoptimize?: () => Promise<void>;
   externalAddOpen?: boolean;
   onCloseExternalAdd?: () => void;
   csvInputRef?: React.RefObject<HTMLInputElement>;
 }
 
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 6;
 
 const EMPTY_GUEST = {
   guest_id: '',
@@ -44,6 +46,7 @@ const EMPTY_GUEST = {
   warm_seating_required: false,
   warm_seating_preferred: false,
   preferred_zone: '',
+  phone_number: '',
   notes: '',
 };
 
@@ -57,6 +60,7 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
   weddingId,
   guests,
   onRefresh,
+  onRunReoptimize,
   externalAddOpen,
   onCloseExternalAdd,
   csvInputRef,
@@ -81,8 +85,46 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
   const [csvErrors, setCsvErrors] = useState<string[]>([]);
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [replaceExisting, setReplaceExisting] = useState(false);
+  const [reoptimizing, setReoptimizing] = useState(false);
 
   const isAddOpen = modalOpen || !!externalAddOpen;
+
+  const pendingFamilies = useMemo(() => {
+    const map = new Map<string, { family_id: string; family_name: string; ids: string[] }>();
+    guests
+      .filter((g) => g.rsvp_status === 'pending')
+      .forEach((g) => {
+        const entry = map.get(g.family_id) || {
+          family_id: g.family_id,
+          family_name: g.family_name,
+          ids: [],
+        };
+        entry.ids.push(g.guest_id);
+        map.set(g.family_id, entry);
+      });
+    return Array.from(map.values());
+  }, [guests]);
+
+  const handleConfirmPendingFamily = async (ids: string[], familyName: string) => {
+    setReoptimizing(true);
+    try {
+      await api.bulkUpdateGuests(weddingId, { guest_ids: ids, rsvp_status: 'confirmed' });
+      setMessage(`Confirmed ${familyName} (${ids.length} guests).`);
+      await onRefresh();
+    } finally {
+      setReoptimizing(false);
+    }
+  };
+
+  const handleReoptimizeClick = async () => {
+    if (!onRunReoptimize) return;
+    setReoptimizing(true);
+    try {
+      await onRunReoptimize();
+    } finally {
+      setReoptimizing(false);
+    }
+  };
 
   const families = useMemo(() => {
     const map = new Map<string, string>();
@@ -108,7 +150,11 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
   }, [guests, search, familyFilter, rsvpFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const safePage = Math.min(page, totalPages);
+  const startIdx = filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const endIdx = Math.min(safePage * PAGE_SIZE, filtered.length);
+  const coveragePct = filtered.length === 0 ? 0 : Math.round((endIdx / filtered.length) * 100);
+  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const openEdit = (g: Guest) => {
     setEditingId(g.guest_id);
@@ -124,6 +170,7 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
       warm_seating_required: g.warm_seating_required,
       warm_seating_preferred: g.warm_seating_preferred,
       preferred_zone: g.preferred_zone || '',
+      phone_number: g.phone_number || '',
       notes: g.notes || '',
     });
     setModalOpen(true);
@@ -143,6 +190,7 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
       const payload = {
         ...form,
         guest_id: form.guest_id.trim() || undefined,
+        phone_number: form.phone_number.trim() || null,
         preferred_zone: form.preferred_zone || null,
       };
       if (editingId) {
@@ -215,6 +263,7 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
             warm_seating_required: parseBool(row.warm_seating_required),
             warm_seating_preferred: parseBool(row.warm_seating_preferred),
             preferred_zone: row.preferred_zone ? String(row.preferred_zone).trim() : null,
+            phone_number: row.phone_number ? String(row.phone_number).trim() : null,
             notes: String(row.notes || '').trim(),
           });
         });
@@ -245,18 +294,30 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
   };
 
   return (
-    <section id="guests" className="scroll-mt-28 space-y-4">
+    <section id="guests" className="scroll-mt-28 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#51474A]">
-            Guests
+            Guests &amp; RSVPs
           </h2>
           <p className="text-xs text-[#92868A]">
-            {guests.length} guests • Tap any card to expand details or edit
+            {guests.length} total • {guests.filter((g) => g.rsvp_status === 'confirmed').length} confirmed •{' '}
+            {guests.filter((g) => g.rsvp_status === 'pending').length} pending
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onRunReoptimize && (
+            <button
+              onClick={handleReoptimizeClick}
+              disabled={reoptimizing}
+              className="btn-sage text-xs py-2 px-3"
+              title="Re-run solver for RSVP changes"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${reoptimizing ? 'animate-spin' : ''}`} />
+              Reoptimize
+            </button>
+          )}
           <div className="inline-flex rounded-2xl bg-white border border-[#C7AE7B]/35 p-1">
             <button
               onClick={() => setViewMode('cards')}
@@ -294,8 +355,32 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
       {error && <div className="rounded-2xl bg-[#FCEAEA] border border-[#C97878]/50 px-4 py-2.5 text-xs">{error}</div>}
       {message && <div className="rounded-2xl bg-[#E5EEE3] border border-[#72977C]/40 px-4 py-2.5 text-xs">{message}</div>}
 
+      {/* Pending Family RSVPs Quick Confirm Bar */}
+      {pendingFamilies.length > 0 && (
+        <div className="pastel-card px-3 py-2 bg-[#FEF6E8]/80 border-[#D6A65C]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-[#51474A] flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-[#D6A65C]" />
+            Pending RSVPs ({pendingFamilies.length} {pendingFamilies.length === 1 ? 'family' : 'families'}):
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {pendingFamilies.slice(0, 4).map((pf) => (
+              <button
+                key={pf.family_id}
+                type="button"
+                disabled={reoptimizing}
+                onClick={() => handleConfirmPendingFamily(pf.ids, pf.family_name)}
+                className="px-2.5 py-1 rounded-xl bg-white border border-[#C7AE7B]/45 hover:bg-[#E5EEE3] font-medium inline-flex items-center gap-1 transition"
+              >
+                <UserCheck className="w-3 h-3 text-[#72977C]" />
+                Confirm {pf.family_name} ({pf.ids.length})
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Filter Bar */}
-      <div className="pastel-card p-3 flex flex-wrap items-center gap-2.5 bg-white/95">
+      <div className="pastel-card p-2.5 flex flex-wrap items-center gap-2 bg-white/95">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-[#92868A] absolute left-3 top-2.5" />
           <input
@@ -442,8 +527,8 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
                   <span className="px-2.5 py-0.5 rounded-full bg-[#FBF8F1] border border-[#C7AE7B]/30 text-[#51474A] font-medium">
                     {g.assigned_table_name || 'Unassigned'}
                   </span>
-                  <span className="text-[#92868A] font-mono">
-                    Code: {g.invitation_code || `SH-${g.guest_id}`}
+                  <span className="text-[#92868A] capitalize">
+                    {g.rsvp_status}
                   </span>
                 </div>
 
@@ -452,6 +537,9 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
                   <div className="mt-3 pt-3 border-t border-[#C7AE7B]/25 text-xs space-y-2">
                     <div className="flex flex-wrap gap-2 text-[#92868A] capitalize">
                       <span>{g.wedding_side} side</span> • <span>{g.age_category}</span>
+                      {g.phone_number && (
+                        <span className="font-mono normal-case">• Phone: {g.phone_number}</span>
+                      )}
                       {g.notes && <span>• {g.notes}</span>}
                     </div>
                     <div className="flex gap-2">
@@ -476,26 +564,26 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
           <table className="w-full text-left text-xs">
             <thead className="bg-[#FBF8F1] border-b border-[#C7AE7B]/30 text-[#92868A]">
               <tr>
-                <th className="p-3">Guest</th>
-                <th className="p-3">Family</th>
-                <th className="p-3">RSVP</th>
-                <th className="p-3">Needs</th>
-                <th className="p-3">Table</th>
-                <th className="p-3 text-right">Edit</th>
+                <th className="px-3 py-2">Guest</th>
+                <th className="px-3 py-2">Family</th>
+                <th className="px-3 py-2">RSVP</th>
+                <th className="px-3 py-2">Needs</th>
+                <th className="px-3 py-2">Table</th>
+                <th className="px-3 py-2 text-right">Edit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#C7AE7B]/15">
               {paginated.map((g) => (
                 <tr key={g.guest_id}>
-                  <td className="p-2.5 font-medium">{g.full_name}</td>
-                  <td className="p-2.5 text-[#92868A]">{g.family_name}</td>
-                  <td className="p-2.5">{rsvpBadge(g.rsvp_status)}</td>
-                  <td className="p-2.5 flex items-center gap-1.5">
+                  <td className="px-3 py-2 font-medium">{g.full_name}</td>
+                  <td className="px-3 py-2 text-[#92868A]">{g.family_name}</td>
+                  <td className="px-3 py-2">{rsvpBadge(g.rsvp_status)}</td>
+                  <td className="px-3 py-2 flex items-center gap-1.5">
                     {g.wheelchair_required && <Accessibility className="w-3.5 h-3.5 text-[#72977C]" />}
                     {g.warm_seating_required && <Flame className="w-3.5 h-3.5 text-[#D6A65C]" />}
                   </td>
-                  <td className="p-2.5 font-medium">{g.assigned_table_name || '—'}</td>
-                  <td className="p-2.5 text-right">
+                  <td className="px-3 py-2 font-medium">{g.assigned_table_name || '—'}</td>
+                  <td className="px-3 py-2 text-right">
                     <button onClick={() => openEdit(g)} className="p-1 text-[#51474A]">
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
@@ -507,17 +595,42 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
         </div>
       )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-[#92868A] px-1">
-          <span>
-            Page {page} of {totalPages} ({filtered.length} matching)
-          </span>
-          <div className="flex gap-2">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="btn-ivory text-xs py-1.5 px-3">
+      {/* Pagination & Coverage Bar (fits without scrolling) */}
+      {filtered.length > 0 && (
+        <div className="pastel-card px-3.5 py-2.5 bg-white/95 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="font-semibold text-[#51474A]">
+              Showing {startIdx}–{endIdx}
+            </span>
+            <span className="text-[#92868A]">
+              {filtered.length === guests.length
+                ? `${endIdx} of ${guests.length} guests covered (${coveragePct}%)`
+                : `${endIdx} of ${filtered.length} matching covered (${guests.length} total)`}
+            </span>
+            <div className="hidden sm:block w-28 h-1.5 rounded-full bg-[#FBF8F1] border border-[#C7AE7B]/30 overflow-hidden">
+              <div
+                className="h-full bg-[#72977C] transition-all duration-200"
+                style={{ width: `${coveragePct}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] text-[#92868A]">
+              Page {safePage} of {totalPages}
+            </span>
+            <button
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="btn-ivory text-xs py-1.5 px-3"
+            >
               Prev
             </button>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="btn-ivory text-xs py-1.5 px-3">
+            <button
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="btn-ivory text-xs py-1.5 px-3"
+            >
               Next
             </button>
           </div>
@@ -603,6 +716,17 @@ export const GuestCardsSection: React.FC<GuestCardsSectionProps> = ({
                     <option value="declined">Declined</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold mb-1">Phone Number (for Guest Login)</label>
+                <input
+                  type="tel"
+                  value={form.phone_number}
+                  onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
+                  placeholder="9800000001"
+                  className="w-full rounded-2xl border border-[#C7AE7B]/50 px-3 py-2"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1">

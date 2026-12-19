@@ -24,6 +24,7 @@ interface ArchitecturalFloorPlanProps {
   // Guest readonly highlight
   guestAssignedTableId?: string | null;
   showZones?: boolean;
+  dimNonHighlighted?: boolean;
 }
 
 export const ArchitecturalFloorPlan: React.FC<ArchitecturalFloorPlanProps> = ({
@@ -43,6 +44,7 @@ export const ArchitecturalFloorPlan: React.FC<ArchitecturalFloorPlanProps> = ({
   onHoverDropTable,
   guestAssignedTableId = null,
   showZones = true,
+  dimNonHighlighted = false,
 }) => {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -148,22 +150,37 @@ export const ArchitecturalFloorPlan: React.FC<ArchitecturalFloorPlanProps> = ({
       {/* Compact Legend & Touch-Friendly Zoom Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FBF8F1] border border-[#C7AE7B]/35 rounded-2xl px-3.5 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-3 text-[#51474A]">
-          <span className="inline-flex items-center gap-1.5" title="Warm zone near stage">
-            <span className="w-3 h-3 rounded-full bg-[#F7E5E8] border border-[#C7AE7B]" />
-            <Flame className="w-3.5 h-3.5 text-[#D6A65C]" /> Warm
-          </span>
-          <span className="inline-flex items-center gap-1.5" title="Regular seating area">
-            <span className="w-3 h-3 rounded-full bg-white border border-[#C7AE7B]" />
-            Regular
-          </span>
-          <span className="inline-flex items-center gap-1.5" title="Cold draught-prone entrance area">
-            <span className="w-3 h-3 rounded-full bg-[#EFF3F6] border border-[#92868A]" />
-            <Snowflake className="w-3.5 h-3.5 text-[#92868A]" /> Cold
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-[#72977C] font-medium" title="Wheelchair accessible table">
-            <span className="w-3 h-3 rounded-full bg-[#E5EEE3] border-2 border-[#72977C]" />
-            <Accessibility className="w-3.5 h-3.5" /> Accessible
-          </span>
+          {mode === 'guest_readonly' ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 font-medium" title="Your assigned table">
+                <span className="w-3 h-3 rounded-full bg-[#EBC5CC] border-2 border-[#51474A]" />
+                Your Table
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[#72977C] font-medium" title="Wheelchair accessible seats">
+                <span className="w-3 h-3 rounded-full bg-[#E5EEE3] border-2 border-[#72977C]" />
+                <Accessibility className="w-3.5 h-3.5" /> Accessible Seats
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5" title="Warm zone near stage">
+                <span className="w-3 h-3 rounded-full bg-[#F7E5E8] border border-[#C7AE7B]" />
+                <Flame className="w-3.5 h-3.5 text-[#D6A65C]" /> Warm
+              </span>
+              <span className="inline-flex items-center gap-1.5" title="Regular seating area">
+                <span className="w-3 h-3 rounded-full bg-white border border-[#C7AE7B]" />
+                Regular
+              </span>
+              <span className="inline-flex items-center gap-1.5" title="Cold draught-prone entrance area">
+                <span className="w-3 h-3 rounded-full bg-[#EFF3F6] border border-[#92868A]" />
+                <Snowflake className="w-3.5 h-3.5 text-[#92868A]" /> Cold
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[#72977C] font-medium" title="Wheelchair accessible table">
+                <span className="w-3 h-3 rounded-full bg-[#E5EEE3] border-2 border-[#72977C]" />
+                <Accessibility className="w-3.5 h-3.5" /> Accessible
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -397,6 +414,7 @@ export const ArchitecturalFloorPlan: React.FC<ArchitecturalFloorPlanProps> = ({
               const occ = guests.length;
               const isSelected = selectedTableId === table.table_id || guestAssignedTableId === table.table_id;
               const isHighlighted = highlightedTableIds.has(table.table_id);
+              const isDimmed = dimNonHighlighted && highlightedTableIds.size > 0 && !isHighlighted && !isSelected;
               const isDropHover = hoveredDropTableId === table.table_id;
               const style = getTableStyle(table, occ);
               const isRect = table.shape === 'rect';
@@ -404,14 +422,22 @@ export const ArchitecturalFloorPlan: React.FC<ArchitecturalFloorPlanProps> = ({
               const h = table.height || 44;
               const rot = table.rotation || 0;
 
-              // Seat dot positions around table perimeter (hidden in guest_readonly mode)
-              const dotCount = mode === 'guest_readonly' ? 0 : Math.min(table.capacity, Math.max(occ, table.capacity));
+              // Seat dot positions around table perimeter (in guest_readonly mode, mark only accessible seats)
+              const wcSpots = table.is_accessible
+                ? Math.min(table.capacity, Math.max(0, table.wheelchair_capacity || 0))
+                : 0;
+              const dotCount =
+                mode === 'guest_readonly'
+                  ? wcSpots
+                  : Math.min(table.capacity, Math.max(occ, table.capacity));
+              const layoutSlots =
+                mode === 'guest_readonly' ? Math.max(1, table.capacity) : Math.max(1, dotCount);
               const seatDots = Array.from({ length: dotCount }).map((_, idx) => {
-                const filled = idx < occ;
+                const filled = mode === 'guest_readonly' ? true : idx < occ;
                 const guestHere = guests[idx];
-                const isWc = guestHere?.wheelchair_required;
+                const isWc = mode === 'guest_readonly' ? true : guestHere?.wheelchair_required;
                 if (isRect) {
-                  const perSide = Math.ceil(dotCount / 2);
+                  const perSide = Math.ceil(layoutSlots / 2);
                   const isTop = idx < perSide;
                   const colIdx = isTop ? idx : idx - perSide;
                   const step = (w - 14) / Math.max(1, perSide - 1);
@@ -419,7 +445,7 @@ export const ArchitecturalFloorPlan: React.FC<ArchitecturalFloorPlanProps> = ({
                   const dy = isTop ? -h / 2 - 7 : h / 2 + 7;
                   return { dx, dy, filled, isWc };
                 }
-                const angle = (idx / Math.max(1, dotCount)) * Math.PI * 2 - Math.PI / 2;
+                const angle = (idx / layoutSlots) * Math.PI * 2;
                 return {
                   dx: Math.cos(angle) * 35,
                   dy: Math.sin(angle) * 35,
@@ -435,6 +461,7 @@ export const ArchitecturalFloorPlan: React.FC<ArchitecturalFloorPlanProps> = ({
                   key={table.table_id}
                   data-table-id={table.table_id}
                   transform={`translate(${table.position_x}, ${table.position_y}) rotate(${rot})`}
+                  opacity={isDimmed ? 0.28 : 1}
                   onClick={() => onSelectTable(table.table_id)}
                   onPointerDown={(e) => {
                     if (editableTables) {

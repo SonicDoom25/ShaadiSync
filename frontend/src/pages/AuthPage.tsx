@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Building2, Lock, Mail, Sparkles, User } from 'lucide-react';
 import { JharokhaArchMotif, PeacockBlossomBackdrop, ShaadiLotusIcon } from '../components/PastelMotifs';
 import { useApp } from '../hooks/useAuthWedding';
@@ -58,7 +58,12 @@ export const AuthPage: React.FC = () => {
               <span className="font-serif text-2xl font-bold text-[#51474A]">ShaadiSync</span>
             </div>
           </button>
-          <p className="text-xs text-[#92868A]">Wedding Planner Studio Sign In</p>
+          <h1 className="font-serif text-xl font-bold text-[#51474A] pt-1">
+            Planner Login
+          </h1>
+          <p className="text-xs text-[#92868A]">
+            Sign in to manage weddings, guests, venues &amp; seating plans
+          </p>
         </div>
 
         {/* One-Click Demo Banner */}
@@ -153,9 +158,19 @@ export const AuthPage: React.FC = () => {
           </div>
 
           <button type="submit" disabled={submitting} className="btn-blush w-full py-3">
-            {submitting ? 'Please wait...' : mode === 'login' ? 'Enter Planner Studio' : 'Create Account'}
+            {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In as Planner' : 'Create Planner Account'}
           </button>
         </form>
+
+        <p className="text-center text-xs text-[#92868A] pt-2 border-t border-[#C7AE7B]/25">
+          Invited to a wedding?{' '}
+          <Link
+            to="/"
+            className="font-semibold text-[#51474A] underline decoration-[#C7AE7B] underline-offset-4 hover:text-[#72977C]"
+          >
+            Back to Guest Login
+          </Link>
+        </p>
       </div>
     </div>
   );

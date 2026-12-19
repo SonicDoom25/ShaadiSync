@@ -311,6 +311,7 @@ def test_guest_portal_isolation_and_templates_and_validate_move(client: SyncASGI
                     "age_category": "senior",
                     "rsvp_status": "confirmed",
                     "warm_seating_required": True,
+                    "phone_number": "9811110010",
                     "invitation_code": "SH-G10",
                     "party_limit": 2,
                 },
@@ -362,6 +363,14 @@ def test_guest_portal_isolation_and_templates_and_validate_move(client: SyncASGI
     assert bad_val.status_code == 200
     assert bad_val.json()["valid"] is False
     assert len(bad_val.json()["errors"]) >= 1
+
+    # Guest portal verification via phone number (Rani Sharma)
+    verify_phone = client.post(
+        "/api/v1/guest/verify",
+        json={"wedding_id": wid, "phone_number": "+91 98111-10010"},
+    )
+    assert verify_phone.status_code == 200
+    assert verify_phone.json()["profile"]["guest_id"] == "G10"
 
     # Guest portal verification (Rani Sharma)
     verify = client.post(

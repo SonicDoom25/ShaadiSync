@@ -320,12 +320,17 @@ export const api = {
       null
     ),
 
-  guestVerify: (wedding_id: string, guest_name: string, invitation_code: string) =>
+  guestVerify: (payload: {
+    wedding_id: string;
+    guest_name?: string;
+    phone_number?: string;
+    invitation_code?: string;
+  }) =>
     request<{ access_token: string; token_type: string; profile: GuestPortalProfile }>(
       '/api/v1/guest/verify',
       {
         method: 'POST',
-        body: JSON.stringify({ wedding_id, guest_name, invitation_code }),
+        body: JSON.stringify(payload),
       },
       null
     ),

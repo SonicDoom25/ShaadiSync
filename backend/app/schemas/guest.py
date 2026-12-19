@@ -25,6 +25,7 @@ class GuestCreate(BaseModel):
     warm_seating_preferred: bool = False
     preferred_zone: Optional[str] = Field(default=None, max_length=40)
     notes: str = Field(default="", max_length=500)
+    phone_number: Optional[str] = Field(default=None, max_length=32)
     invitation_code: Optional[str] = Field(default=None, max_length=32)
     party_limit: int = Field(default=1, ge=1, le=20)
     companion_of_guest_id: Optional[str] = Field(default=None, max_length=64)
@@ -42,6 +43,7 @@ class GuestUpdate(BaseModel):
     warm_seating_preferred: Optional[bool] = None
     preferred_zone: Optional[str] = Field(default=None, max_length=40)
     notes: Optional[str] = Field(default=None, max_length=500)
+    phone_number: Optional[str] = Field(default=None, max_length=32)
     invitation_code: Optional[str] = Field(default=None, max_length=32)
     party_limit: Optional[int] = Field(default=None, ge=1, le=20)
     companion_of_guest_id: Optional[str] = Field(default=None, max_length=64)
@@ -76,6 +78,7 @@ class GuestResponse(BaseModel):
     assigned_table_id: Optional[str] = None
     assigned_table_name: Optional[str] = None
     is_locked: bool = False
+    phone_number: Optional[str] = None
     invitation_code: Optional[str] = None
     party_limit: int = 1
     companion_of_guest_id: Optional[str] = None

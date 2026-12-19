@@ -255,6 +255,7 @@ def generate_demo_guests(seed: int = 2026) -> List[Dict[str, Any]]:
                 "warm_seating_preferred": warm_pref,
                 "preferred_zone": pref_zone,
                 "notes": notes,
+                "phone_number": f"9800000{guest_counter:03d}",
                 "invitation_code": f"SH-{gid}",
                 "party_limit": size if member_idx == 0 else 1,
                 "companion_of_guest_id": None,
@@ -390,10 +391,11 @@ def export_demo_files(output_dir: Path) -> None:
     fieldnames = [
         "guest_id", "full_name", "family_id", "family_name", "wedding_side",
         "age_category", "rsvp_status", "wheelchair_required",
-        "warm_seating_required", "warm_seating_preferred", "preferred_zone", "notes",
+        "warm_seating_required", "warm_seating_preferred", "preferred_zone",
+        "phone_number", "notes",
     ]
     with csv_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(guests)
 

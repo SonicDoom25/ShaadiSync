@@ -1,0 +1,16 @@
+guest_id,full_name,family_id,family_name,wedding_side,age_category,rsvp_status,wheelchair_required,warm_seating_required,warm_seating_preferred,preferred_zone,phone_number,notes
+G501,Savita Deshmukh (Dadi),F51,Deshmukh Family,bride,senior,confirmed,True,True,False,near_stage,9810000501,Needs step-free aisle access and warm zone
+G502,Prakash Deshmukh,F51,Deshmukh Family,bride,adult,confirmed,False,False,False,near_stage,9810000502,
+G503,Anjali Deshmukh,F51,Deshmukh Family,bride,adult,confirmed,False,False,False,near_stage,9810000503,
+G504,Aryan Deshmukh,F51,Deshmukh Family,bride,child,confirmed,False,False,False,near_stage,9810000504,
+G505,Harish Kulkarni (Nana),F52,Kulkarni Family,groom,senior,confirmed,False,True,False,warm,9810000505,Prefers quiet warm seating near stage
+G506,Meenakshi Kulkarni,F52,Kulkarni Family,groom,senior,confirmed,False,False,True,warm,9810000506,
+G507,Siddharth Kulkarni,F52,Kulkarni Family,groom,adult,confirmed,False,False,False,regular,9810000507,
+G508,Neha Kulkarni,F52,Kulkarni Family,groom,adult,pending,False,False,False,regular,9810000508,Awaiting flight confirmation
+G509,Vikram Nair,F53,Nair Family,both,adult,confirmed,True,False,False,regular,9810000509,Requires wheelchair-accessible table
+G510,Kavya Nair,F53,Nair Family,both,adult,confirmed,False,False,False,regular,9810000510,Companion seat with Vikram
+G511,Riya Nair,F53,Nair Family,both,child,confirmed,False,False,False,regular,9810000511,
+G512,Arjun Bose,F54,Bose Family,groom,adult,confirmed,False,False,False,regular,9810000512,
+G513,Priya Bose,F54,Bose Family,groom,adult,confirmed,False,False,False,regular,9810000513,
+G514,Kunal Bose,F54,Bose Family,groom,adult,declined,False,False,False,,9810000514,Unable to travel
+G515,Devika Sen,F55,Sen Family,bride,adult,pending,False,False,True,,9810000515,College friend of bride

@@ -1,37 +1,50 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Accessibility,
   CheckCircle2,
   Download,
   ExternalLink,
+  Flame,
   Printer,
   Search,
 } from 'lucide-react';
 import { api } from '../../services/api';
-import { ArchitecturalFloorPlan } from '../ArchitecturalFloorPlan';
-import type { Guest, SeatingPlan, VenueTable } from '../../types';
+import { RulesComplianceCard } from './RulesComplianceCard';
+import type {
+  Guest,
+  SeatingConstraint,
+  SeatingPlan,
+  VenueTable,
+  WeddingPreferences,
+} from '../../types';
 
 interface FinalPlanSectionProps {
   weddingId: string;
+  weddingPreferences?: WeddingPreferences;
   tables: VenueTable[];
-  decor: Record<string, any>;
+  decor?: Record<string, any>;
   guests: Guest[];
+  constraints: SeatingConstraint[];
   publishedPlan: SeatingPlan | null;
   proposedPlan: SeatingPlan | null;
   onRefresh: () => Promise<void>;
+  onOpenRules?: () => void;
 }
 
 export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
   weddingId,
+  weddingPreferences,
   tables,
-  decor,
+  decor = {},
   guests,
+  constraints,
   publishedPlan,
   proposedPlan,
   onRefresh,
+  onOpenRules,
 }) => {
   const [search, setSearch] = useState('');
-  const [selectedTableId, setSelectedTableId] = useState<string | null>(tables[0]?.table_id || null);
-  const [tab, setTab] = useState<'map' | 'families'>('map');
+  const [tab, setTab] = useState<'tables' | 'families'>('tables');
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
@@ -50,18 +63,18 @@ export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
     return map;
   }, [activePlan, guestsById]);
 
-  const highlightedTables = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const set = new Set<string>();
-    if (!q || !activePlan) return set;
-    activePlan.assignments.forEach((a) => {
-      const g = guestsById.get(a.guest_id);
-      if (g && (g.full_name.toLowerCase().includes(q) || g.family_name.toLowerCase().includes(q))) {
-        set.add(a.table_id);
-      }
+  const q = search.trim().toLowerCase();
+
+  const filteredTables = useMemo(() => {
+    if (!q) return tables;
+    return tables.filter((t) => {
+      if (t.table_name.toLowerCase().includes(q)) return true;
+      const occ = occupantsByTable[t.table_id] || [];
+      return occ.some(
+        (g) => g.full_name.toLowerCase().includes(q) || g.family_name.toLowerCase().includes(q)
+      );
     });
-    return set;
-  }, [search, activePlan, guestsById]);
+  }, [tables, occupantsByTable, q]);
 
   const familyGroupings = useMemo(() => {
     const map = new Map<string, { family_name: string; tables: Set<string>; count: number }>();
@@ -80,8 +93,9 @@ export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
         if (tid) entry.tables.add(tablesById.get(tid) || tid);
         map.set(g.family_id, entry);
       });
-    return Array.from(map.values());
-  }, [guests, tables, activePlan]);
+    const list = Array.from(map.values());
+    return q ? list.filter((f) => f.family_name.toLowerCase().includes(q)) : list;
+  }, [guests, tables, activePlan, q]);
 
   const handlePublish = async () => {
     if (!activePlan) return;
@@ -89,7 +103,7 @@ export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
     setMsg('');
     try {
       await api.publishPlan(weddingId, activePlan.plan_id);
-      setMsg(`Published Plan v${activePlan.plan_version}. Guests can now see their table on /guest!`);
+      setMsg(`Published Plan v${activePlan.plan_version}. Guests can now view their table on /guest.`);
       await onRefresh();
     } catch (e: any) {
       setErr(e.message || 'Cannot publish plan.');
@@ -107,22 +121,19 @@ export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const selectedTable = tables.find((t) => t.table_id === selectedTableId) || null;
-  const selectedOccupants = selectedTable ? occupantsByTable[selectedTable.table_id] || [] : [];
-
   return (
-    <section id="final-plan" className="scroll-mt-28 space-y-4">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#51474A]">
-            Final Seating Plan
+            Final Plan &amp; Export
           </h2>
           <p className="text-xs text-[#92868A]">
             {publishedPlan
               ? `Published Plan v${publishedPlan.plan_version} • Live for Guests`
               : activePlan
               ? `Draft Plan v${activePlan.plan_version} — Publish when ready`
-              : 'Generate a seating plan to preview and publish'}
+              : 'Run Auto-Seat in Venue & Seating to generate a plan'}
           </p>
         </div>
 
@@ -139,7 +150,7 @@ export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
             <Printer className="w-3.5 h-3.5" /> Print
           </button>
           <button onClick={handleExportCsv} className="btn-ivory text-xs py-2 px-3">
-            <Download className="w-3.5 h-3.5" /> Export
+            <Download className="w-3.5 h-3.5" /> Export CSV
           </button>
           {activePlan && activePlan.publication_status !== 'published' && (
             <button onClick={handlePublish} className="btn-sage text-xs py-2 px-4">
@@ -155,12 +166,12 @@ export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
       <div className="pastel-card p-3 flex flex-wrap items-center justify-between gap-3 bg-white/95 no-print">
         <div className="flex gap-1.5 text-xs">
           <button
-            onClick={() => setTab('map')}
+            onClick={() => setTab('tables')}
             className={`px-3.5 py-1.5 rounded-xl font-semibold ${
-              tab === 'map' ? 'bg-[#EBC5CC] text-[#51474A]' : 'bg-[#FBF8F1] text-[#92868A]'
+              tab === 'tables' ? 'bg-[#EBC5CC] text-[#51474A]' : 'bg-[#FBF8F1] text-[#92868A]'
             }`}
           >
-            Venue Map &amp; Table List
+            Table Directory ({filteredTables.length})
           </button>
           <button
             onClick={() => setTab('families')}
@@ -178,57 +189,45 @@ export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Highlight guest or family..."
+            placeholder="Filter table, guest, or family..."
             className="w-full rounded-2xl border border-[#C7AE7B]/40 bg-[#FBF8F1] pl-8 pr-3 py-1.5 text-xs"
           />
         </div>
       </div>
 
-      {tab === 'map' ? (
-        <div className="grid xl:grid-cols-12 gap-5 items-start">
-          <div className="xl:col-span-8 pastel-card p-3 sm:p-4 bg-white/95">
-            <ArchitecturalFloorPlan
-              tables={tables}
-              decor={decor}
-              selectedTableId={selectedTableId}
-              onSelectTable={setSelectedTableId}
-              occupantsByTable={occupantsByTable}
-              highlightedTableIds={highlightedTables}
-              mode="seating"
-            />
-          </div>
-
-          <div className="xl:col-span-4 pastel-card p-5 bg-white/95 space-y-3 text-xs">
-            {selectedTable ? (
-              <>
-                <div className="flex justify-between items-center border-b border-[#C7AE7B]/25 pb-2.5">
-                  <h3 className="font-serif text-lg font-bold text-[#51474A]">
-                    {selectedTable.table_name}
-                  </h3>
-                  <span className="font-semibold">
-                    {selectedOccupants.length}/{selectedTable.capacity}
+      {tab === 'tables' ? (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          {filteredTables.map((t) => {
+            const occ = occupantsByTable[t.table_id] || [];
+            return (
+              <div key={t.table_id} className="pastel-card p-4 bg-white/95 space-y-2.5">
+                <div className="flex items-center justify-between border-b border-[#C7AE7B]/20 pb-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-serif text-base font-bold text-[#51474A] truncate">
+                      {t.table_name}
+                    </span>
+                    {t.is_accessible && <Accessibility className="w-3.5 h-3.5 text-[#72977C] shrink-0" />}
+                    {t.zone === 'warm' && <Flame className="w-3.5 h-3.5 text-[#D6A65C] shrink-0" />}
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-[#FBF8F1] border border-[#C7AE7B]/30 font-semibold">
+                    {occ.length}/{t.capacity}
                   </span>
                 </div>
-                <p className="text-[#92868A] capitalize">
-                  {selectedTable.zone} zone •{' '}
-                  {selectedTable.is_accessible ? 'Wheelchair Accessible' : 'Standard'}
-                </p>
-                <div className="space-y-1.5 max-h-80 overflow-y-auto">
-                  {selectedOccupants.map((g) => (
-                    <div key={g.guest_id} className="p-2.5 rounded-xl bg-[#FBF8F1] flex justify-between">
-                      <span className="font-medium">{g.full_name}</span>
-                      <span className="text-[#92868A]">{g.family_name}</span>
-                    </div>
-                  ))}
-                  {selectedOccupants.length === 0 && (
-                    <p className="text-[#92868A] italic">No guests assigned.</p>
-                  )}
-                </div>
-              </>
-            ) : (
-              <p className="text-[#92868A]">Tap any table to view its guest list.</p>
-            )}
-          </div>
+                {occ.length === 0 ? (
+                  <p className="text-[#92868A] italic">No guests assigned.</p>
+                ) : (
+                  <div className="space-y-1 max-h-44 overflow-y-auto pr-1">
+                    {occ.map((g) => (
+                      <div key={g.guest_id} className="flex justify-between gap-2 text-[11px]">
+                        <span className="font-medium text-[#51474A] truncate">{g.full_name}</span>
+                        <span className="text-[#92868A] truncate shrink-0">{g.family_name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
@@ -249,6 +248,17 @@ export const FinalPlanSection: React.FC<FinalPlanSectionProps> = ({
           ))}
         </div>
       )}
+
+      {/* Rules Obeyed & Verification Venue Seating Map at the end of Final Plan */}
+      <RulesComplianceCard
+        weddingPreferences={weddingPreferences}
+        constraints={constraints}
+        guests={guests}
+        tables={tables}
+        decor={decor}
+        activePlan={activePlan}
+        onOpenRules={onOpenRules}
+      />
     </section>
   );
 };

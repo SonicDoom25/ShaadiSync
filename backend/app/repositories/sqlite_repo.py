@@ -80,6 +80,7 @@ class SQLiteRepository(BaseRepository):
                     warm_seating_preferred INTEGER NOT NULL DEFAULT 0,
                     preferred_zone TEXT,
                     notes TEXT NOT NULL DEFAULT '',
+                    phone_number TEXT,
                     invitation_code TEXT,
                     party_limit INTEGER NOT NULL DEFAULT 1,
                     companion_of_guest_id TEXT,
@@ -183,6 +184,7 @@ class SQLiteRepository(BaseRepository):
             self._ensure_columns(
                 "guests",
                 {
+                    "phone_number": "TEXT",
                     "invitation_code": "TEXT",
                     "party_limit": "INTEGER NOT NULL DEFAULT 1",
                     "companion_of_guest_id": "TEXT",
@@ -431,8 +433,8 @@ class SQLiteRepository(BaseRepository):
                         wedding_id, guest_id, full_name, family_id, family_name,
                         wedding_side, age_category, rsvp_status,
                         wheelchair_required, warm_seating_required, warm_seating_preferred,
-                        preferred_zone, notes, invitation_code, party_limit, companion_of_guest_id
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        preferred_zone, notes, phone_number, invitation_code, party_limit, companion_of_guest_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         wedding_id,
@@ -448,6 +450,7 @@ class SQLiteRepository(BaseRepository):
                         int(bool(guest.get("warm_seating_preferred", False))),
                         guest.get("preferred_zone"),
                         guest.get("notes", ""),
+                        guest.get("phone_number"),
                         guest.get("invitation_code") or f"SH-{guest['guest_id']}",
                         int(guest.get("party_limit", 1)),
                         guest.get("companion_of_guest_id"),
@@ -472,8 +475,8 @@ class SQLiteRepository(BaseRepository):
                         wedding_id, guest_id, full_name, family_id, family_name,
                         wedding_side, age_category, rsvp_status,
                         wheelchair_required, warm_seating_required, warm_seating_preferred,
-                        preferred_zone, notes, invitation_code, party_limit, companion_of_guest_id
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        preferred_zone, notes, phone_number, invitation_code, party_limit, companion_of_guest_id
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(wedding_id, guest_id) DO UPDATE SET
                         full_name=excluded.full_name,
                         family_id=excluded.family_id,
@@ -486,6 +489,7 @@ class SQLiteRepository(BaseRepository):
                         warm_seating_preferred=excluded.warm_seating_preferred,
                         preferred_zone=excluded.preferred_zone,
                         notes=excluded.notes,
+                        phone_number=excluded.phone_number,
                         invitation_code=excluded.invitation_code,
                         party_limit=excluded.party_limit,
                         companion_of_guest_id=excluded.companion_of_guest_id
@@ -504,6 +508,7 @@ class SQLiteRepository(BaseRepository):
                         int(bool(g.get("warm_seating_preferred", False))),
                         g.get("preferred_zone"),
                         g.get("notes", ""),
+                        g.get("phone_number"),
                         g.get("invitation_code") or f"SH-{g['guest_id']}",
                         int(g.get("party_limit", 1)),
                         g.get("companion_of_guest_id"),
@@ -525,7 +530,7 @@ class SQLiteRepository(BaseRepository):
             allowed = {
                 "full_name", "family_id", "family_name", "wedding_side",
                 "age_category", "rsvp_status", "preferred_zone", "notes",
-                "invitation_code", "party_limit", "companion_of_guest_id",
+                "phone_number", "invitation_code", "party_limit", "companion_of_guest_id",
             } | bool_fields
             fields = []
             values: List[Any] = []

@@ -64,6 +64,7 @@ def _enrich_guests(
                 assigned_table_id=tid,
                 assigned_table_name=tname,
                 is_locked=bool(a.get("is_locked", False)) if a else False,
+                phone_number=g.get("phone_number"),
                 invitation_code=g.get("invitation_code") or f"SH-{g['guest_id']}",
                 party_limit=int(g.get("party_limit") or 1),
                 companion_of_guest_id=g.get("companion_of_guest_id"),

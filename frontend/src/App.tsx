@@ -1,7 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './hooks/useAuthWedding';
-import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
 import { CreateWeddingPage } from './pages/CreateWeddingPage';
 import { GuestWebsitePage } from './pages/GuestWebsitePage';
@@ -27,10 +26,12 @@ export const App: React.FC = () => {
     <AppProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          {/* Main Page: Guest Login & Invitation Portal */}
+          <Route path="/" element={<GuestWebsitePage />} />
           <Route path="/login" element={<AuthPage />} />
+          <Route path="/planner/login" element={<AuthPage />} />
 
-          {/* Website 1: Separate Guest Invitation & Seat Lookup Experience */}
+          {/* Guest Invitation & Seat Lookup Routes */}
           <Route path="/guest" element={<GuestWebsitePage />} />
           <Route path="/guest/rsvp" element={<GuestWebsitePage />} />
           <Route path="/guest/find-seat" element={<GuestWebsitePage />} />

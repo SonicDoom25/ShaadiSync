@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Calendar,
   CheckCircle2,
-  Compass,
   Heart,
   MapPin,
   Search,
@@ -26,19 +25,12 @@ export const GuestWebsitePage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const activeTab: 'home' | 'rsvp' | 'find' | 'map' =
-    location.pathname.includes('/rsvp')
-      ? 'rsvp'
-      : location.pathname.includes('/find-seat')
-      ? 'find'
-      : location.pathname.includes('/venue-map')
-      ? 'map'
-      : 'home';
+  const activeTab: 'seat' | 'rsvp' = location.pathname.includes('/rsvp') ? 'rsvp' : 'seat';
 
   const [preview, setPreview] = useState<any>(null);
   const [weddingIdInput, setWeddingIdInput] = useState(searchParams.get('wedding') || '');
   const [guestNameInput, setGuestNameInput] = useState('');
-  const [codeInput, setCodeInput] = useState(searchParams.get('code') || '');
+  const [phoneInput, setPhoneInput] = useState(searchParams.get('phone') || '');
 
   const [guestToken, setGuestToken] = useState<string | null>(() =>
     localStorage.getItem('shaadisync_guest_token')
@@ -88,7 +80,11 @@ export const GuestWebsitePage: React.FC = () => {
     setError('');
     setVerifying(true);
     try {
-      const res = await api.guestVerify(weddingIdInput.trim(), guestNameInput.trim(), codeInput.trim());
+      const res = await api.guestVerify({
+        wedding_id: weddingIdInput.trim(),
+        guest_name: guestNameInput.trim() || undefined,
+        phone_number: phoneInput.trim(),
+      });
       localStorage.setItem('shaadisync_guest_token', res.access_token);
       setGuestToken(res.access_token);
       setProfile(res.profile);
@@ -111,7 +107,7 @@ export const GuestWebsitePage: React.FC = () => {
     if (!preview?.demo_sample_hint) return;
     setWeddingIdInput(preview.wedding_id);
     setGuestNameInput(preview.demo_sample_hint.guest_name);
-    setCodeInput(preview.demo_sample_hint.invitation_code);
+    setPhoneInput(preview.demo_sample_hint.phone_number || '9800000001');
   };
 
   const handleSubmitRsvp = async (statusChoice: 'confirmed' | 'declined') => {
@@ -177,91 +173,108 @@ export const GuestWebsitePage: React.FC = () => {
             </div>
           </button>
 
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-3 text-xs">
             {profile && (
               <button onClick={handleSignOutGuest} className="btn-ivory text-xs py-1.5 px-3">
                 Switch Guest
               </button>
             )}
-            <button
-              onClick={() => navigate('/planner')}
-              className="text-[#92868A] hover:text-[#51474A] px-2 py-1"
+            <Link
+              to="/login"
+              className="font-medium text-[#51474A] underline decoration-[#C7AE7B] underline-offset-4 hover:text-[#72977C] px-1 py-1"
             >
-              Planner Studio →
-            </button>
+              Log in as a planner
+            </Link>
           </div>
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-10 space-y-6">
-        {/* Digital Wedding Invitation Hero Card */}
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="pastel-card p-6 sm:p-10 text-center space-y-4 bg-white/95"
-        >
-          <div className="flex justify-center">
-            <JharokhaArchMotif className="w-24 h-24" />
-          </div>
+      <main className="relative z-10 flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-8 space-y-5">
+        {profile ? (
+          /* Digital Wedding Invitation Hero Card (after guest sign-in) */
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="pastel-card p-6 sm:p-8 text-center space-y-3 bg-white/95"
+          >
+            <div className="flex justify-center">
+              <JharokhaArchMotif className="w-20 h-20" />
+            </div>
 
-          <p className="text-[11px] uppercase tracking-[0.25em] text-[#C7AE7B] font-semibold">
-            You Are Cordially Invited
-          </p>
+            <p className="text-[11px] uppercase tracking-[0.25em] text-[#C7AE7B] font-semibold">
+              You Are Cordially Invited
+            </p>
 
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#51474A]">
-            {coupleTitle}
-          </h1>
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#51474A]">
+              {coupleTitle}
+            </h1>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm text-[#92868A] pt-1">
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-[#C7AE7B]" />
-              {profile?.event_date || preview?.event_date || '2026-12-20'}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#72977C]" />
-              {profile?.venue_name || preview?.venue_name || 'The Imperial Durbar Hall'}
-            </span>
-          </div>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm text-[#92868A] pt-1">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-[#C7AE7B]" />
+                {profile.event_date || preview?.event_date || '2026-12-20'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-[#72977C]" />
+                {profile.venue_name || preview?.venue_name || 'The Imperial Durbar Hall'}
+              </span>
+            </div>
 
-          <p className="text-sm text-[#51474A]/85 max-w-lg mx-auto leading-relaxed">
-            {profile?.welcome_message ||
-              preview?.welcome_message ||
-              'Celebrate love, warmth, and togetherness at our winter wedding reception.'}
-          </p>
+            <p className="text-sm text-[#51474A]/85 max-w-lg mx-auto leading-relaxed">
+              {profile.welcome_message ||
+                preview?.welcome_message ||
+                'Celebrate love, warmth, and togetherness at our winter wedding reception.'}
+            </p>
 
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <button
-              onClick={() => navigate('/guest/rsvp')}
-              className={activeTab === 'rsvp' ? 'btn-blush ring-2 ring-[#C7AE7B]' : 'btn-blush'}
-            >
-              <Heart className="w-4 h-4" /> RSVP
-            </button>
-            <button
-              onClick={() => navigate('/guest/find-seat')}
-              className={activeTab === 'find' ? 'btn-sage ring-2 ring-[#C7AE7B]' : 'btn-sage'}
-            >
-              <Search className="w-4 h-4" /> Find My Seat
-            </button>
-            {profile && (
+            <div className="flex flex-wrap justify-center gap-2.5 pt-2">
               <button
-                onClick={() => navigate('/guest/venue-map')}
-                className={activeTab === 'map' ? 'btn-ivory ring-2 ring-[#C7AE7B]' : 'btn-ivory'}
+                onClick={() => navigate('/guest/find-seat')}
+                className={activeTab === 'seat' ? 'btn-sage ring-2 ring-[#C7AE7B]' : 'btn-sage'}
               >
-                <Compass className="w-4 h-4" /> Venue Map
+                <Search className="w-4 h-4" /> My Seat &amp; Map
               </button>
-            )}
+              <button
+                onClick={() => navigate('/guest/rsvp')}
+                className={activeTab === 'rsvp' ? 'btn-blush ring-2 ring-[#C7AE7B]' : 'btn-blush'}
+              >
+                <Heart className="w-4 h-4" /> RSVP
+              </button>
+            </div>
+          </motion.section>
+        ) : (
+          /* Compact Invitation Banner above Guest Login */
+          <div className="text-center space-y-1.5 pt-1">
+            <div className="flex justify-center">
+              <JharokhaArchMotif className="w-16 h-16" />
+            </div>
+            <p className="text-[11px] uppercase tracking-[0.25em] text-[#C7AE7B] font-semibold">
+              Wedding Guest Portal
+            </p>
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#51474A]">
+              {coupleTitle}
+            </h1>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#92868A]">
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#C7AE7B]" />
+                {preview?.event_date || '2026-12-20'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#72977C]" />
+                {preview?.venue_name || 'The Imperial Durbar Hall'}
+              </span>
+            </div>
           </div>
-        </motion.section>
+        )}
 
-        {/* Verification Card (when guest hasn't verified yet) */}
+        {/* Guest Login / Verification Card (Main landing view) */}
         {!profile ? (
           <section className="pastel-card p-6 sm:p-8 space-y-5 bg-white/95">
             <div className="text-center space-y-1">
               <h2 className="font-serif text-2xl font-bold text-[#51474A]">
-                Verify Your Invitation
+                Guest Login
               </h2>
               <p className="text-xs text-[#92868A]">
-                Enter your name and personal invitation code to RSVP or view your assigned table.
+                Enter your phone number to find your assigned table or update your RSVP.
               </p>
             </div>
 
@@ -270,8 +283,8 @@ export const GuestWebsitePage: React.FC = () => {
                 <div>
                   <p className="font-semibold text-[#51474A]">Demo Showcase Invitation Ready</p>
                   <p className="text-[#92868A]">
-                    Guest: <strong>{preview.demo_sample_hint.guest_name}</strong> • Code:{' '}
-                    <strong>{preview.demo_sample_hint.invitation_code}</strong>
+                    Guest: <strong>{preview.demo_sample_hint.guest_name}</strong> • Phone:{' '}
+                    <strong>{preview.demo_sample_hint.phone_number || '9800000001'}</strong>
                   </p>
                 </div>
                 <button type="button" onClick={handleFillDemoGuest} className="btn-sage text-xs py-2 px-3.5">
@@ -304,28 +317,27 @@ export const GuestWebsitePage: React.FC = () => {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-[#51474A] mb-1">
-                    Your Full Name
+                    Phone Number *
                   </label>
                   <input
-                    type="text"
+                    type="tel"
                     required
-                    value={guestNameInput}
-                    onChange={(e) => setGuestNameInput(e.target.value)}
-                    placeholder="Kamla Sharma"
+                    value={phoneInput}
+                    onChange={(e) => setPhoneInput(e.target.value)}
+                    placeholder="9800000001"
                     className="w-full rounded-2xl border border-[#C7AE7B]/50 bg-[#FBF8F1] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#EBC5CC]"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#51474A] mb-1">
-                    Invitation Code
+                    Your Full Name (optional)
                   </label>
                   <input
                     type="text"
-                    required
-                    value={codeInput}
-                    onChange={(e) => setCodeInput(e.target.value)}
-                    placeholder="SH-G001"
-                    className="w-full rounded-2xl border border-[#C7AE7B]/50 bg-[#FBF8F1] px-4 py-3 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#EBC5CC]"
+                    value={guestNameInput}
+                    onChange={(e) => setGuestNameInput(e.target.value)}
+                    placeholder="Kamla Sharma"
+                    className="w-full rounded-2xl border border-[#C7AE7B]/50 bg-[#FBF8F1] px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#EBC5CC]"
                   />
                 </div>
               </div>
@@ -334,6 +346,16 @@ export const GuestWebsitePage: React.FC = () => {
                 {verifying ? 'Verifying Invitation...' : 'Open My Invitation'}
               </button>
             </form>
+
+            <p className="text-center text-xs text-[#92868A] pt-1 border-t border-[#C7AE7B]/25">
+              Not a guest?{' '}
+              <Link
+                to="/login"
+                className="font-semibold text-[#51474A] underline decoration-[#C7AE7B] underline-offset-4 hover:text-[#72977C]"
+              >
+                Log in as a planner
+              </Link>
+            </p>
           </section>
         ) : (
           <>
@@ -343,8 +365,8 @@ export const GuestWebsitePage: React.FC = () => {
               </div>
             )}
 
-            {/* Seat Assignment Highlight (Shown on Home, Find Seat, and Map) */}
-            {(activeTab === 'home' || activeTab === 'find' || activeTab === 'map') && (
+            {/* Seat Assignment Highlight */}
+            {activeTab === 'seat' && (
               <motion.section
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -360,7 +382,7 @@ export const GuestWebsitePage: React.FC = () => {
                         You&apos;re seated at {seating.assigned_table_name}.
                       </h2>
                       <p className="text-xs text-[#72977C] font-semibold uppercase tracking-wider">
-                        {seating.assigned_zone} Zone • {seating.venue_name}
+                        {seating.venue_name}
                       </p>
                     </>
                   ) : (
@@ -418,7 +440,7 @@ export const GuestWebsitePage: React.FC = () => {
             )}
 
             {/* Guest Self-Service RSVP Panel */}
-            {(activeTab === 'rsvp' || activeTab === 'home') && (
+            {activeTab === 'rsvp' && (
               <motion.section
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}

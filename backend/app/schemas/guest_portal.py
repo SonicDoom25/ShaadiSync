@@ -9,8 +9,9 @@ from pydantic import BaseModel, Field
 
 class GuestVerifyRequest(BaseModel):
     wedding_id: str = Field(min_length=2, max_length=64)
-    guest_name: str = Field(min_length=1, max_length=150)
-    invitation_code: str = Field(min_length=2, max_length=32)
+    guest_name: Optional[str] = Field(default=None, max_length=150)
+    phone_number: Optional[str] = Field(default=None, max_length=32)
+    invitation_code: Optional[str] = Field(default=None, max_length=32)
 
 
 class GuestFamilyMemberSummary(BaseModel):
