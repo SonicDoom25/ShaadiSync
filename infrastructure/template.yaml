@@ -5,8 +5,13 @@ Description: ShaadiSync — Smart Wedding Seating Solver (Serverless AWS Archite
 Parameters:
   FrontendOrigin:
     Type: String
-    Default: https://main.example.amplifyapp.com
+    Default: http://localhost:5173
     Description: Exact Amplify/custom frontend origin allowed by CORS
+  DemoJwtSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    Description: Secret key (min 16 chars) used by FastAPI to sign Planner and Guest JWTs
   BedrockEnabled:
     Type: String
     Default: 'false'
@@ -22,9 +27,8 @@ Globals:
         APP_ENV: production
         DATABASE_BACKEND: dynamodb
         DYNAMODB_TABLE_NAME: !Ref ShaadiSyncTable
-        AUTH_MODE: cognito
-        COGNITO_USER_POOL_ID: !Ref PlannerUserPool
-        COGNITO_APP_CLIENT_ID: !Ref PlannerUserPoolClient
+        AUTH_MODE: demo
+        DEMO_JWT_SECRET: !Ref DemoJwtSecret
         CORS_ORIGINS: !Ref FrontendOrigin
         BEDROCK_ENABLED: !Ref BedrockEnabled
         SOLVER_TIME_LIMIT_SECONDS: '30.0'
@@ -63,33 +67,7 @@ Resources:
           Projection:
             ProjectionType: ALL
 
-  # 2. Amazon Cognito Authentication
-  PlannerUserPool:
-    Type: AWS::Cognito::UserPool
-    Properties:
-      UserPoolName: !Sub '${AWS::StackName}-Planners'
-      UsernameAttributes: [email]
-      AutoVerifiedAttributes: [email]
-      Policies:
-        PasswordPolicy:
-          MinimumLength: 8
-          RequireLowercase: true
-          RequireNumbers: true
-          RequireUppercase: false
-          RequireSymbols: false
-
-  PlannerUserPoolClient:
-    Type: AWS::Cognito::UserPoolClient
-    Properties:
-      ClientName: !Sub '${AWS::StackName}-WebClient'
-      UserPoolId: !Ref PlannerUserPool
-      GenerateSecret: false
-      ExplicitAuthFlows:
-        - ALLOW_USER_SRP_AUTH
-        - ALLOW_USER_PASSWORD_AUTH
-        - ALLOW_REFRESH_TOKEN_AUTH
-
-  # 3. HTTP API Gateway with Cognito JWT Authorizer
+  # 2. HTTP API Gateway (FastAPI enforces Planner vs Guest JWT authorization)
   ShaadiSyncHttpApi:
     Type: AWS::Serverless::HttpApi
     Properties:
@@ -107,17 +85,8 @@ Resources:
         AllowHeaders:
           - Authorization
           - Content-Type
-      Auth:
-        DefaultAuthorizer: CognitoJwtAuthorizer
-        Authorizers:
-          CognitoJwtAuthorizer:
-            IdentitySource: $request.header.Authorization
-            JwtConfiguration:
-              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${PlannerUserPool}'
-              audience:
-                - !Ref PlannerUserPoolClient
 
-  # 4. Step Functions Workflow Lambdas (Container Image with OR-Tools)
+  # 3. Step Functions Workflow Lambdas (Container Image with OR-Tools)
   ValidatePreflightFunction:
     Type: AWS::Serverless::Function
     Metadata:
@@ -162,7 +131,7 @@ Resources:
         - DynamoDBCrudPolicy:
             TableName: !Ref ShaadiSyncTable
 
-  # 5. Step Functions Standard State Machine
+  # 4. Step Functions Standard State Machine
   OptimizationLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -192,7 +161,7 @@ Resources:
         - LambdaInvokePolicy:
             FunctionName: !Ref FinalizeJobFunction
 
-  # 6. Main FastAPI API Lambda (Container Image)
+  # 5. Main FastAPI API Lambda (Container Image)
   ShaadiSyncApiFunction:
     Type: AWS::Serverless::Function
     Metadata:
@@ -201,8 +170,8 @@ Resources:
       Dockerfile: Dockerfile
     Properties:
       PackageType: Image
-      MemorySize: 1024
-      Timeout: 30
+      MemorySize: 1536
+      Timeout: 60
       ImageConfig:
         Command: ['app.main.handler']
       Environment:
@@ -230,17 +199,11 @@ Resources:
             ApiId: !Ref ShaadiSyncHttpApi
             Path: /health
             Method: GET
-            Auth:
-              Authorizer: NONE
 
 Outputs:
   ApiEndpoint:
     Description: HTTPS API Gateway endpoint URL
     Value: !Sub 'https://${ShaadiSyncHttpApi}.execute-api.${AWS::Region}.amazonaws.com/prod'
-  CognitoUserPoolId:
-    Value: !Ref PlannerUserPool
-  CognitoClientId:
-    Value: !Ref PlannerUserPoolClient
   DynamoDBTableName:
     Value: !Ref ShaadiSyncTable
   StateMachineArn:
