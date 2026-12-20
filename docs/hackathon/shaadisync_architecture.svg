@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430" font-family="DM Sans, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#51474A"/>
+    </marker>
+    <marker id="arrSage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5A7E64"/>
+    </marker>
+    <marker id="arrGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9E8248"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#51474A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="980" height="430" rx="14" fill="#FBF8F1" stroke="#C7AE7B" stroke-width="1.2"/>
+
+  <!-- Header strip -->
+  <text x="26" y="30" font-family="Playfair Display, Georgia, serif" font-size="16" font-weight="700" fill="#51474A">ShaadiSync — Deployed Serverless AWS Architecture</text>
+  <text x="954" y="30" text-anchor="end" font-size="11" fill="#7C6E72">Region: ap-south-1 (Mumbai)  •  Stack: shaadisync-prod  •  No Cognito / No Bedrock</text>
+
+  <!-- AWS Cloud Boundary -->
+  <rect x="200" y="48" width="760" height="332" rx="12" fill="#FFFFFF" fill-opacity="0.65" stroke="#C7AE7B" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="214" y="38" width="290" height="21" rx="10.5" fill="#51474A"/>
+  <text x="359" y="52.5" text-anchor="middle" font-size="9.8" font-weight="600" fill="#FBF8F1">AWS Cloud  •  ap-south-1  (SAM / CloudFormation)</text>
+
+  <!-- Users Column -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="96" width="140" height="72" rx="10" fill="#F7E5E8" stroke="#D49CA7" stroke-width="1.4"/>
+    <text x="94" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#51474A">Wedding Planner</text>
+    <text x="94" y="139" text-anchor="middle" font-size="10" fill="#6E6266">Dashboard, Rules, Canvas</text>
+    <text x="94" y="153" text-anchor="middle" font-size="9.5" fill="#7C6E72">JWT role: planner</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="24" y="198" width="140" height="72" rx="10" fill="#E5EEE3" stroke="#72977C" stroke-width="1.4"/>
+    <text x="94" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#51474A">Wedding Guests</text>
+    <text x="94" y="241" text-anchor="middle" font-size="10" fill="#6E6266">Phone RSVP &amp; Seat Lookup</text>
+    <text x="94" y="255" text-anchor="middle" font-size="9.5" fill="#5A7E64">JWT role: guest</text>
+  </g>
+
+  <!-- Amplify Hosting -->
+  <g filter="url(#shadow)">
+    <rect x="220" y="114" width="136" height="140" rx="10" fill="#FFFFFF" stroke="#D49CA7" stroke-width="1.6"/>
+    <rect x="220" y="114" width="136" height="24" rx="10" fill="#EBC5CC"/>
+    <rect x="220" y="126" width="136" height="12" fill="#EBC5CC"/>
+    <text x="288" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#51474A">AWS Amplify Gen 3</text>
+    <text x="288" y="158" text-anchor="middle" font-size="11" font-weight="600" fill="#51474A">React 18 + Vite SPA</text>
+    <text x="288" y="174" text-anchor="middle" font-size="9.5" fill="#6E6266">HTTPS • Global CDN</text>
+    <text x="288" y="189" text-anchor="middle" font-size="9.5" fill="#6E6266">spa_fallback: /index.html</text>
+    <text x="288" y="207" text-anchor="middle" font-size="9" fill="#5A7E64" font-weight="600">shaadisync.amplify.app</text>
+    <text x="288" y="226" text-anchor="middle" font-size="8.8" fill="#8A7C80">VITE_API_BASE_URL</text>
+    <text x="288" y="240" text-anchor="middle" font-size="8.8" fill="#8A7C80">Direct CLI Deploy</text>
+  </g>
+
+  <!-- API Gateway HTTP API -->
+  <g filter="url(#shadow)">
+    <rect x="388" y="118" width="122" height="132" rx="10" fill="#FFFFFF" stroke="#C7AE7B" stroke-width="1.6"/>
+    <rect x="388" y="118" width="122" height="24" rx="10" fill="#F2E8D5"/>
+    <rect x="388" y="130" width="122" height="12" fill="#F2E8D5"/>
+    <text x="449" y="135" text-anchor="middle" font-size="10.2" font-weight="700" fill="#51474A">API Gateway v2</text>
+    <text x="449" y="160" text-anchor="middle" font-size="10.8" font-weight="600" fill="#51474A">HTTP API (/prod)</text>
+    <text x="449" y="177" text-anchor="middle" font-size="9.3" fill="#6E6266">HTTPS REST Routes</text>
+    <text x="449" y="192" text-anchor="middle" font-size="9.3" fill="#6E6266">/health &amp; /api/v1/*</text>
+    <text x="449" y="211" text-anchor="middle" font-size="9" fill="#8C6D34" font-weight="600">CORS: Amplify Origin</text>
+    <text x="449" y="228" text-anchor="middle" font-size="8.8" fill="#8A7C80">30s Integration Limit</text>
+  </g>
+
+  <!-- FastAPI API Lambda -->
+  <g filter="url(#shadow)">
+    <rect x="540" y="96" width="144" height="114" rx="10" fill="#FFFFFF" stroke="#72977C" stroke-width="1.6"/>
+    <rect x="540" y="96" width="144" height="24" rx="10" fill="#E5EEE3"/>
+    <rect x="540" y="108" width="144" height="12" fill="#E5EEE3"/>
+    <text x="612" y="113" text-anchor="middle" font-size="10.2" font-weight="700" fill="#51474A">AWS Lambda (API)</text>
+    <text x="612" y="136" text-anchor="middle" font-size="10.6" font-weight="600" fill="#51474A">FastAPI + Mangum</text>
+    <text x="612" y="152" text-anchor="middle" font-size="9.2" fill="#6E6266">Python 3.12 Container</text>
+    <text x="612" y="167" text-anchor="middle" font-size="9.2" fill="#6E6266">2048 MB • 60s Timeout</text>
+    <text x="612" y="182" text-anchor="middle" font-size="9.2" fill="#6E6266">HS256 JWT Auth (Opt A)</text>
+    <text x="612" y="198" text-anchor="middle" font-size="8.7" fill="#5A7E64">Strips /prod Base Path</text>
+  </g>
+
+  <!-- Step Functions Box -->
+  <g filter="url(#shadow)">
+    <rect x="716" y="70" width="224" height="168" rx="10" fill="#FFFFFF" stroke="#D49CA7" stroke-width="1.6"/>
+    <rect x="716" y="70" width="224" height="24" rx="10" fill="#F7E5E8"/>
+    <rect x="716" y="82" width="224" height="12" fill="#F7E5E8"/>
+    <text x="828" y="86" text-anchor="middle" font-size="10.2" font-weight="700" fill="#51474A">AWS Step Functions (STANDARD)</text>
+
+    <!-- 3 workflow Lambda steps -->
+    <rect x="732" y="104" width="192" height="33" rx="6" fill="#FBF8F1" stroke="#C7AE7B" stroke-width="1.1"/>
+    <text x="828" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#51474A">1. ValidateAndPreflight Lambda</text>
+    <text x="828" y="131" text-anchor="middle" font-size="8.4" fill="#6E6266">1024 MB • 30s • Preflight Checks</text>
+
+    <line x1="828" y1="137" x2="828" y2="147" stroke="#51474A" stroke-width="1.2" marker-end="url(#arr)"/>
+
+    <rect x="732" y="148" width="192" height="38" rx="6" fill="#E5EEE3" stroke="#72977C" stroke-width="1.2"/>
+    <text x="828" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#51474A">2. SolverFunction Lambda</text>
+    <text x="828" y="177" text-anchor="middle" font-size="8.4" fill="#466850">OR-Tools CP-SAT • 2048 MB • 120s</text>
+
+    <line x1="828" y1="186" x2="828" y2="196" stroke="#51474A" stroke-width="1.2" marker-end="url(#arr)"/>
+
+    <rect x="732" y="197" width="192" height="31" rx="6" fill="#FBF8F1" stroke="#C7AE7B" stroke-width="1.1"/>
+    <text x="828" y="211" text-anchor="middle" font-size="9.5" font-weight="700" fill="#51474A">3. FinalizeJob Lambda</text>
+    <text x="828" y="222" text-anchor="middle" font-size="8.4" fill="#6E6266">1024 MB • 30s • Status &amp; Plan ID</text>
+  </g>
+
+  <!-- DynamoDB -->
+  <g filter="url(#shadow)">
+    <rect x="540" y="264" width="236" height="90" rx="10" fill="#FFFFFF" stroke="#C7AE7B" stroke-width="1.7"/>
+    <rect x="540" y="264" width="236" height="24" rx="10" fill="#F2E8D5"/>
+    <rect x="540" y="276" width="236" height="12" fill="#F2E8D5"/>
+    <text x="658" y="281" text-anchor="middle" font-size="10.4" font-weight="700" fill="#51474A">Amazon DynamoDB (Single-Table)</text>
+    <text x="658" y="303" text-anchor="middle" font-size="10.2" font-weight="600" fill="#51474A">shaadisync-prod-ShaadiSyncTable</text>
+    <text x="658" y="319" text-anchor="middle" font-size="9.1" fill="#6E6266">PK / SK + GSI1  •  PAY_PER_REQUEST  •  PITR</text>
+    <text x="658" y="335" text-anchor="middle" font-size="8.8" fill="#8A7C80">Users • Weddings • Guests • Tables • Rules • Plans • Jobs</text>
+    <text x="658" y="347" text-anchor="middle" font-size="8.5" fill="#5A7E64">Optimistic data_version check on publish</text>
+  </g>
+
+  <!-- Supporting Services Strip -->
+  <g filter="url(#shadow)">
+    <rect x="220" y="294" width="100" height="60" rx="8" fill="#FFFFFF" stroke="#B8CBB7" stroke-width="1.3"/>
+    <text x="270" y="316" text-anchor="middle" font-size="9.8" font-weight="700" fill="#51474A">Amazon ECR</text>
+    <text x="270" y="331" text-anchor="middle" font-size="8.6" fill="#6E6266">4 Private Repos</text>
+    <text x="270" y="344" text-anchor="middle" font-size="8.3" fill="#8A7C80">~279 MB each</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="330" y="294" width="100" height="60" rx="8" fill="#FFFFFF" stroke="#B8CBB7" stroke-width="1.3"/>
+    <text x="380" y="316" text-anchor="middle" font-size="9.8" font-weight="700" fill="#51474A">CloudWatch</text>
+    <text x="380" y="331" text-anchor="middle" font-size="8.6" fill="#6E6266">Logs &amp; X-Ray</text>
+    <text x="380" y="344" text-anchor="middle" font-size="8.3" fill="#8A7C80">SFN 14d retention</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="440" y="294" width="84" height="60" rx="8" fill="#FFFFFF" stroke="#B8CBB7" stroke-width="1.3"/>
+    <text x="482" y="316" text-anchor="middle" font-size="9.8" font-weight="700" fill="#51474A">IAM &amp; S3</text>
+    <text x="482" y="331" text-anchor="middle" font-size="8.6" fill="#6E6266">5 Exec Roles</text>
+    <text x="482" y="344" text-anchor="middle" font-size="8.3" fill="#8A7C80">SAM Bucket</text>
+  </g>
+
+  <!-- Budgets badge -->
+  <g filter="url(#shadow)">
+    <rect x="794" y="280" width="146" height="74" rx="8" fill="#FBF8F1" stroke="#C7AE7B" stroke-width="1.2"/>
+    <text x="867" y="303" text-anchor="middle" font-size="9.8" font-weight="700" fill="#51474A">Cost Guardrails</text>
+    <text x="867" y="319" text-anchor="middle" font-size="8.8" fill="#6E6266">AWS Budgets (Monthly)</text>
+    <text x="867" y="333" text-anchor="middle" font-size="8.8" fill="#8C6D34" font-weight="600">$5 Warning • $10 Alert</text>
+    <text x="867" y="346" text-anchor="middle" font-size="8.2" fill="#8A7C80">Free Plan + Credits</text>
+  </g>
+
+  <!-- Arrows -->
+  <line x1="164" y1="132" x2="218" y2="152" stroke="#51474A" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="164" y1="234" x2="218" y2="210" stroke="#5A7E64" stroke-width="1.5" marker-end="url(#arrSage)"/>
+  <text x="190" y="131" text-anchor="middle" font-size="7.8" fill="#6E6266">HTTPS</text>
+  <text x="190" y="242" text-anchor="middle" font-size="7.8" fill="#5A7E64">HTTPS</text>
+
+  <line x1="356" y1="184" x2="386" y2="184" stroke="#51474A" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="371" y="177" text-anchor="middle" font-size="8" fill="#6E6266">REST</text>
+
+  <line x1="510" y1="164" x2="538" y2="154" stroke="#51474A" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="684" y1="142" x2="714" y2="142" stroke="#51474A" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="699" y="134" text-anchor="middle" font-size="7.6" fill="#51474A" font-weight="600">202</text>
+  <text x="699" y="154" text-anchor="middle" font-size="7.2" fill="#6E6266">Start</text>
+
+  <!-- API Lambda <-> DynamoDB -->
+  <line x1="612" y1="210" x2="612" y2="262" stroke="#9E8248" stroke-width="1.5" marker-end="url(#arrGold)" marker-start="url(#arrGold)"/>
+  <text x="580" y="242" text-anchor="middle" font-size="7.8" fill="#8C6D34">CRUD / Poll</text>
+
+  <!-- SFN <-> DynamoDB -->
+  <path d="M 754 238 L 754 252 L 714 252 L 714 262" fill="none" stroke="#9E8248" stroke-width="1.5" marker-end="url(#arrGold)"/>
+  <text x="748" y="250" text-anchor="end" font-size="7.6" fill="#8C6D34">Read / Save Plan</text>
+
+  <!-- Legend / Flow footer -->
+  <rect x="24" y="392" width="936" height="24" rx="6" fill="#F2E8D5" fill-opacity="0.55"/>
+  <text x="492" y="407.5" text-anchor="middle" font-size="8.5" fill="#51474A">
+    Async Flow:  POST /seating/generate → API GW → Lambda creates JOB# &amp; starts Step Functions (HTTP 202) → OR-Tools CP-SAT → DynamoDB → Poll GET /jobs/{job_id}
+  </text>
+</svg>
