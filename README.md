@@ -2,6 +2,19 @@
 
 **Every guest. The right seat. A beautiful celebration.**
 
+## Live Deployment (AWS)
+
+ShaadiSync is live and publicly accessible on AWS (`ap-south-1`, Mumbai):
+
+- **Live Website (Guest Portal & Planner Studio):** [https://shaadisync.amplify.app](https://shaadisync.amplify.app)
+- **Planner Studio Login:** [https://shaadisync.amplify.app/login](https://shaadisync.amplify.app/login) *(click **Explore Demo** for instant access to the 400-guest synthetic winter wedding)*
+- **Guest Portal Demo Login:** Open [https://shaadisync.amplify.app](https://shaadisync.amplify.app) and click **Use Sample Pass** (or enter phone `9800000001` for *Kamla Sharma (Dadi)*, synthetic showcase `wed-demo-b996d0a6`)
+- **Backend API Endpoint:** `https://twre4g4a9a.execute-api.ap-south-1.amazonaws.com/prod` ([Health Check](https://twre4g4a9a.execute-api.ap-south-1.amazonaws.com/prod/health))
+
+> *Note:* The live site uses synthetic demonstration data only (no real guest personal information). First request after an idle period may take ~18 seconds due to Lambda container cold start; subsequent requests are fast (`0.13s–0.26s`).
+
+---
+
 ShaadiSync is a mobile-first, two-website Indian wedding seating platform powered by **Google OR-Tools CP-SAT**:
 1. **Guest Invitation Website (`/guest`)**: Digital wedding invitation, self-service RSVP within party limits, and personalized **Find My Seat** map (`"You're seated at Table X"`) with zero exposure of other guests' private data.
 2. **Wedding Planner Studio (`/planner`)**: Section-based studio with a pastel blush & sage aesthetic, 6 selectable architectural venue layout templates, touch & mouse drag-and-drop seating canvas, accessibility management, and minimum-disruption last-minute RSVP reallocation.
@@ -43,7 +56,7 @@ shaadisync/
 │   ├── requirements.txt
 │   └── Dockerfile             # Lambda-compatible Python 3.12 + OR-Tools image
 ├── infrastructure/
-│   ├── template.yaml          # AWS SAM template (DynamoDB, Cognito, API GW, Lambda, Step Functions)
+│   ├── template.yaml          # AWS SAM template (DynamoDB, API GW, Lambda, Step Functions; Option A JWT)
 │   └── step-functions/        # ASL workflow definition
 ├── demo-data/                 # Exported synthetic CSV/JSON (400 guests, 42 tables, 22 rules)
 ├── scripts/                   # Helper scripts (export_demo_data.py)
