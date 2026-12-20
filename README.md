@@ -2,6 +2,19 @@
 
 **Every guest. The right seat. A beautiful celebration.**
 
+## Built for Winterhack
+
+ShaadiSync was built for **Winterhack** (by **Team GlacialCoders**) in response to the **Shaadi Seating Solver** challenge: *seat 400 guests at a winter wedding—keep grandparents away from the draught, leave space for wheelchairs, separate feuding uncles, and adapt when a family RSVPs at the last minute.*
+
+- **Why we chose it:** Indian winter weddings turn seating into a relatable, high-stakes constraint puzzle. Warm tables and wheelchair-accessible spots are scarce; manual spreadsheets break under competing rules, and a single late RSVP can trigger cascading reshuffles.
+- **How we built it:** Built on the challenge's core serverless AWS stack—**AWS Amplify** (React + TypeScript + Tailwind SPA), **AWS Lambda** (FastAPI + containerized Python **Google OR-Tools CP-SAT**), and **AWS Step Functions** (async `ValidateAndPreflight → RunCPSATSolver → FinalizeJob` pipeline)—backed by **Amazon DynamoDB** (with SQLite for local dev).
+- **Our innovative additions:**
+  - **Deterministic CP-SAT solver & minimum-disruption reoptimization:** Enforces hard accessibility, warmth, and keep-apart rules mathematically, adds planner priority sliders and pre-flight infeasibility diagnostics, and uses warm-start hints + move penalties so late RSVPs move as few seated guests as possible.
+  - **Two privacy-isolated portals:** A visual **Planner Studio** (6 architectural venue templates, touch/mouse drag-and-drop SVG floor plan with live backend rule checks, before/after RSVP diffs, and stale-plan protection) paired with a **Guest Portal** where families RSVP and view `"You're seated at Table X"` without seeing private notes or conflicts.
+  - **Instant 400-guest demo showcase:** A synthetic winter wedding dataset (*Aarav & Meera — Royal Winter Reception*) so anyone can test all scenarios in one click.
+
+---
+
 ## Live Deployment (AWS)
 
 ShaadiSync is live and publicly accessible on AWS (`ap-south-1`, Mumbai):
