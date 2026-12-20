@@ -2,19 +2,6 @@
 
 **Every guest. The right seat. A beautiful celebration.**
 
-## Built for Winterhack
-
-ShaadiSync was built for **Winterhack** (by **Team GlacialCoders**) in response to the **Shaadi Seating Solver** challenge: *seat 400 guests at a winter wedding—keep grandparents away from the draught, leave space for wheelchairs, separate feuding uncles, and adapt when a family RSVPs at the last minute.*
-
-- **Why we chose it:** Indian winter weddings turn seating into a relatable, high-stakes constraint puzzle. Warm tables and wheelchair-accessible spots are scarce; manual spreadsheets break under competing rules, and a single late RSVP can trigger cascading reshuffles.
-- **How we built it:** Built on the challenge's core serverless AWS stack—**AWS Amplify** (React + TypeScript + Tailwind SPA), **AWS Lambda** (FastAPI + containerized Python **Google OR-Tools CP-SAT**), and **AWS Step Functions** (async `ValidateAndPreflight → RunCPSATSolver → FinalizeJob` pipeline)—backed by **Amazon DynamoDB** (with SQLite for local dev).
-- **Our innovative additions:**
-  - **Deterministic CP-SAT solver & minimum-disruption reoptimization:** Enforces hard accessibility, warmth, and keep-apart rules mathematically, adds planner priority sliders and pre-flight infeasibility diagnostics, and uses warm-start hints + move penalties so late RSVPs move as few seated guests as possible.
-  - **Two privacy-isolated portals:** A visual **Planner Studio** (6 architectural venue templates, touch/mouse drag-and-drop SVG floor plan with live backend rule checks, before/after RSVP diffs, and stale-plan protection) paired with a **Guest Portal** where families RSVP and view `"You're seated at Table X"` without seeing private notes or conflicts.
-  - **Instant 400-guest demo showcase:** A synthetic winter wedding dataset (*Aarav & Meera — Royal Winter Reception*) so anyone can test all scenarios in one click.
-
----
-
 ## Live Deployment (AWS)
 
 ShaadiSync is live and publicly accessible on AWS (`ap-south-1`, Mumbai):
@@ -175,3 +162,29 @@ See [`.env.example`](.env.example) for all variables (`DATABASE_BACKEND`, `AUTH_
 - [AWS Deployment & Cleanup Guide](docs/DEPLOYMENT.md)
 - [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
 - [YouTube Demo Script](docs/YOUTUBE_DEMO_SCRIPT.md)
+---
+
+## Video Demonstration
+
+**ShaadiSync — Winter Hacks 2026 Demo**
+
+Watch our complete project demonstration showcasing the wedding seating planner, guest portal, CP-SAT optimization engine, and AWS deployment.
+
+[Watch the ShaadiSync Demo on YouTube](https://youtu.be/JF5zKIuPnV8)
+---
+
+## Team Members — GlacialCoders (WINTER HACKS)
+
+Built collaboratively by a team of 4:
+
+- **Vedant Belsare**
+- **Pragati Srivastava**
+- **Roma Dedhia**
+- **Indira Dillikar**
+
+**GitHub Profiles:**
+
+- [SonicDoom25](https://github.com/SonicDoom25)
+- [Pragatijavaoop](https://github.com/Pragatijavaoop)
+- [idarxh](https://github.com/idarxh)
+- [aubis909](https://github.com/aubis909)
