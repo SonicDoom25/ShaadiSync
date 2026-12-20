@@ -186,5 +186,5 @@ Built collaboratively by a team of 4:
 
 - [SonicDoom25](https://github.com/SonicDoom25)
 - [Pragatijavaoop](https://github.com/Pragatijavaoop)
-- [idarxh](https://github.com/idarxh)
 - [aubis909](https://github.com/aubis909)
+- [idarxh](https://github.com/idarxh)
